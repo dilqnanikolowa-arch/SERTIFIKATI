@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Генератор на Сертификати - Община Дългопол</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for premium typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Premium custom typography */
+        .font-cursive {
+            font-family: 'Great Vibes', cursive;
+        }
+        .font-serif-elegant {
+            font-family: 'Playfair Display', Georgia, serif;
+        }
+        .font-sans-body {
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        /* Certificate page dimensions target (A4 Landscape: 297mm x 210mm) */
+        .certificate-sheet {
+            width: 297mm;
+            height: 210mm;
+            position: relative;
+            background-color: #ffffff;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        /* Safe margins and premium dual-borders */
+        .certificate-inner {
+            position: absolute;
+            top: 12mm;
+            bottom: 12mm;
+            left: 12mm;
+            right: 12mm;
+            border: 4px double #0d3b66; /* Elegant Navy Blue */
+            padding: 10mm;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background-color: rgba(255, 255, 255, 0.96);
+            z-index: 10;
+        }
+
+        .certificate-border-outer {
+            position: absolute;
+            top: 8mm;
+            bottom: 8mm;
+            left: 8mm;
+            right: 8mm;
+            border: 1px solid #d4af37; /* Warm Gold Border */
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* Guilloche security background placeholder */
+        .guilloche-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.04;
+            pointer-events: none;
+            z-index: 1;
+            background-image: radial-gradient(circle at 100% 150%, #0d3b66 24%, white 24%, white 28%, #0d3b66 28%, #0d3b66 36%, white 36%, white 40%, #0d3b66 40%, #0d3b66 48%, white 48%, white 52%, #0d3b66 52%, #0d3b66 60%, white 60%, white 64%, #0d3b66 64%, #0d3b66 72%, white 72%, white 76%, #0d3b66 76%, #0d3b66 84%, white 84%);
+            background-size: 40px 40px;
+        }
+
+        /* Watermark Background Emblem (using Dalgopol Municipality Crest) */
+        .watermark-overlay {
+            position: absolute;
+            top: 52%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 280px;
+            height: 280px;
+            opacity: 0.07;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* Corner elegant decorations */
+        .corner-decor {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            border-color: #d4af37;
+            pointer-events: none;
+            z-index: 15;
+        }
+        .corner-tl { top: 14mm; left: 14mm; border-top: 3px solid; border-left: 3px solid; }
+        .corner-tr { top: 14mm; right: 14mm; border-top: 3px solid; border-right: 3px solid; }
+        .corner-bl { bottom: 14mm; left: 14mm; border-bottom: 3px solid; border-left: 3px solid; }
+        .corner-br { bottom: 14mm; right: 14mm; border-bottom: 3px solid; border-right: 3px solid; }
+
+        /* Print handling */
+        @media print {
+            @page {
+                size: A4 landscape;
+                margin: 0;
+            }
+            body {
+                background: #ffffff !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+                margin: 0;
+                padding: 0;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-container {
+                display: block !important;
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 297mm;
+                height: 210mm;
+                transform: none !important;
+                box-shadow: none !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen font-sans-body antialiased flex flex-col">
+
+    <!-- Header (No Print) -->
+    <header class="no-print bg-slate-900 text-white py-4 px-6 shadow-md border-b border-amber-500">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="h-12 w-12 flex items-center justify-center bg-white/10 rounded overflow-hidden">
+                    <img id="nav-header-logo" src="Община Дългопол.png" alt="Герб" class="h-10 w-auto object-contain">
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight">Община Дългопол</h1>
+                    <p class="text-xs text-amber-400">Проект „Подкрепа за талантливите ученици от община Дългопол!“</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-4 text-xs">
+                <div class="bg-slate-800 px-3 py-1.5 rounded border border-slate-700">
+                    <span class="text-slate-400">Договор №:</span> <span class="font-semibold text-slate-200">BG05SFPR001-2.003-0025-C01</span>
+                </div>
+                <div class="bg-amber-950/40 text-amber-300 px-3 py-1.5 rounded border border-amber-900/50">
+                    <span class="font-semibold">Процедура "Ученици с таланти"</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- App Core Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto p-4 md:p-6 flex flex-col lg:flex-row gap-6">
+
+        <!-- Controls Section (Left Side - No Print) -->
+        <section class="no-print w-full lg:w-96 bg-white rounded-xl p-5 shadow-sm border border-slate-200 flex-shrink-0 flex flex-col justify-between">
+            <div class="overflow-y-auto max-h-[72vh] pr-1">
+                <h2 class="text-lg font-bold text-slate-800 mb-4 pb-2 border-b border-slate-100 flex items-center gap-2">
+                    <span>⚙️</span> Настройка на Сертификата
+                </h2>
+
+                <div class="space-y-4">
+                    <!-- LOGO SELECTION SECTION (Dropdown-driven as requested) -->
+                    <div class="bg-slate-50 p-3 rounded-lg border border-slate-200">
+                        <h3 class="text-xs font-bold text-amber-700 uppercase tracking-wider mb-2 flex items-center gap-1">
+                            <span>🖼️</span> Избор на лога (Имена на файлове)
+                        </h3>
+                        
+                        <div class="space-y-3 text-xs">
+                            <!-- ЕС Лого -->
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-600 mb-1">Лого на ЕС (Ляво)</label>
+                                <select id="select-logo-eu" class="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white text-xs mb-1 focus:outline-none focus:ring-1 focus:ring-sky-500">
+                                    <option value="Europe.png" selected>Europe.png (Препоръчително)</option>
+                                    <option value="image_0d9602.png">image_0d9602.png (Алтернативно)</option>
+                                    <option value="custom">-- Избери локален файл от компютъра --</option>
+                                </select>
+                                <input type="file" id="upload-logo-eu" accept="image/*" class="hidden w-full text-[10px] mt-1 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:font-semibold file:bg-slate-200 file:text-slate-700 hover:file:bg-slate-300">
+                            </div>
+
+                            <!-- Герб Дългопол -->
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-600 mb-1">Герб Дългопол (Център/Печат/Воден знак)</label>
+                                <select id="select-logo-dalgopol" class="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white text-xs mb-1 focus:outline-none focus:ring-1 focus:ring-sky-500">
+                                    <option value="Община Дългопол.png" selected>Община Дългопол.png (Препоръчително)</option>
+                                    <option value="image_0d969d.png">image_0d969d.png (Алтернативно)</option>
+                                    <option value="custom">-- Избери локален файл от компютъра --</option>
+                                </select>
+                                <input type="file" id="upload-logo-dalgopol" accept="image/*" class="hidden w-full text-[10px] mt-1 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:font-semibold file:bg-slate-200 file:text-slate-700 hover:file:bg-slate-300">
+                            </div>
+
+                            <!-- Програма Образование -->
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-600 mb-1">Програма Образование (Дясно)</label>
+                                <select id="select-logo-education" class="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white text-xs mb-1 focus:outline-none focus:ring-1 focus:ring-sky-500">
+                                    <option value="Програма Образувание.png" selected>Програма Образувание.png (Препоръчително)</option>
+                                    <option value="image_0d9628.png">image_0d9628.png (Алтернативно)</option>
+                                    <option value="custom">-- Избери локален файл от компютъра --</option>
+                                </select>
+                                <input type="file" id="upload-logo-education" accept="image/*" class="hidden w-full text-[10px] mt-1 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:font-semibold file:bg-slate-200 file:text-slate-700 hover:file:bg-slate-300">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Student Name -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Име на Ученика</label>
+                        <input type="text" id="input-student-name" value="Мартин Георгиев Василев" 
+                            class="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-sky-500 text-sm font-medium">
+                    </div>
+
+                    <!-- School Select -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Училище</label>
+                        <select id="input-school" class="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-sky-500 text-sm">
+                            <option value="СУ „Св. Климент Охридски“ – гр. Дългопол">СУ „Св. Климент Охридски“ – гр. Дългопол</option>
+                            <option value="НУ „Иван Вазов“ – гр. Дългопол" selected>НУ „Иван Вазов“ – гр. Дългопол</option>
+                            <option value="ОбУ „Христо Ботев“ – с. Цонево">ОбУ „Христо Ботев“ – с. Цонево</option>
+                            <option value="СУ „Назъм Хикмет“ – с. Медовец">СУ „Назъм Хикмет“ – с. Медовец</option>
+                        </select>
+                    </div>
+
+                    <!-- Class -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Клас</label>
+                        <input type="text" id="input-class" value="III - А клас" 
+                            class="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-sky-500 text-sm">
+                    </div>
+
+                    <!-- Club Direction Select -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Направление по проекта</label>
+                        <select id="input-direction" class="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-sky-500 text-sm">
+                            <option value="robotics" selected>STEM - Роботика и технологии</option>
+                            <option value="math">STEM - Математика и логическо мислене</option>
+                            <option value="english">Английски език и комуникация</option>
+                            <option value="sport">Спорт и здравословен живот</option>
+                        </select>
+                    </div>
+
+                    <!-- Club Name -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Име на Клуба</label>
+                        <input type="text" id="input-club-name" value="Клуб „Умни роботчета Maqueen“" 
+                            class="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-sky-500 text-sm">
+                    </div>
+
+                    <!-- Hours Count -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Брой учебни часове</label>
+                        <input type="number" id="input-hours" value="60" min="1" max="120"
+                            class="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-sky-500 text-sm font-medium">
+                    </div>
+
+                    <!-- Leader Name -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Ръководител на клуба</label>
+                        <input type="text" id="input-leader" value="инж. Татяна Райчева Николова" 
+                            class="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-sky-500 text-sm">
+                    </div>
+
+                    <!-- Period Dates -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Начало</label>
+                            <input type="text" id="input-start-date" value="15.09.2026 г." class="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Край</label>
+                            <input type="text" id="input-end-date" value="31.05.2027 г." class="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none text-xs">
+                        </div>
+                    </div>
+
+                    <!-- Certificate Number and Issue Date -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Сертификат №</label>
+                            <input type="text" id="input-cert-no" value="025-104" class="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Дата на издаване</label>
+                            <input type="text" id="input-issue-date" value="05.06.2027 г." class="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none text-xs">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4 pt-4 border-t border-slate-100 space-y-3">
+                <button onclick="window.print()" class="w-full bg-gradient-to-r from-blue-700 to-indigo-800 text-white font-semibold py-3 px-4 rounded-lg shadow-md hover:from-blue-800 hover:to-indigo-900 transition-all duration-150 flex items-center justify-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M5 4v3H4a2 2 0 00-2 2v3a2 2 0 002 2h1v2a2 2 0 002 2h6a2 2 0 002-2v-2h1a2 2 0 002-2V9a2 2 0 00-2-2h-1V4a2 2 0 00-2-2H7a2 2 0 00-2 2zm8 0H7v3h6V4zm0 8H7v4h6v-4z" clip-rule="evenodd" />
+                    </svg>
+                    Разпечатай / Запази като PDF
+                </button>
+                <button onclick="resetToDefaults()" class="w-full text-slate-500 hover:text-slate-700 text-xs font-medium py-1 text-center transition-colors">
+                    Възстанови стандартни данни
+                </button>
+                <div class="text-[10px] text-slate-400 text-center leading-normal">
+                    *При избор на печат, моля настройте страницата в Пейзажен режим (Landscape) и премахнете Headers/Footers от настройките на браузъра.
+                </div>
+            </div>
+        </section>
+
+        <!-- Preview Area (Right Side - Scale adjusted for desktop monitor display) -->
+        <section class="flex-grow flex items-center justify-center overflow-auto p-2 bg-slate-200 rounded-xl border border-slate-300 relative min-h-[480px]">
+            
+            <!-- Live Canvas Frame scaled down on screen but printed perfectly -->
+            <div id="cert-print-area" class="print-container certificate-sheet origin-center scale-[0.45] md:scale-[0.62] lg:scale-[0.74] xl:scale-[0.80] my-[-100px] shadow-2xl transition-transform duration-200">
+                
+                <!-- Guilloche Background lines -->
+                <div class="guilloche-bg"></div>
+
+                <!-- Watermark Background Emblem (using Dalgopol Municipality Crest) -->
+                <div class="watermark-overlay flex items-center justify-center">
+                    <img id="logo-watermark" src="Община Дългопол.png" alt="Воден знак Община Дългопол" class="w-full h-full object-contain opacity-[0.07]">
+                </div>
+
+                <!-- Decorative corner accents -->
+                <div class="corner-decor corner-tl"></div>
+                <div class="corner-decor corner-tr"></div>
+                <div class="corner-decor corner-bl"></div>
+                <div class="corner-decor corner-br"></div>
+
+                <!-- Thin Gold Inner Accent Frame -->
+                <div class="certificate-border-outer"></div>
+
+                <!-- Main Inner Container with Dark Blue double line -->
+                <div class="certificate-inner">
+                    
+                    <!-- TOP: Official Headers and European Logos (Optimized Layout with exact sizes matching image_0d9e41.png) -->
+                    <div class="flex justify-between items-center border-b pb-3 border-slate-200 w-full px-2">
+                        <!-- Left Side: Co-funded by European Union Logo -->
+                        <div class="flex items-center gap-3">
+                            <img id="logo-eu" src="Europe.png" alt="Съфинансирано от Европейския съюз" class="h-[38px] w-auto object-contain opacity-100" style="max-height: 38px;">
+                        </div>
+
+                        <!-- Center Title: Dalgopol Municipality Coat of Arms and Seal Emblem -->
+                        <div class="flex items-center justify-center">
+                            <img id="logo-center" src="Община Дългопол.png" alt="Герб Дългопол" class="h-[52px] w-auto object-contain opacity-100" style="max-height: 52px;">
+                        </div>
+
+                        <!-- Right Side: Program Education Logo -->
+                        <div class="flex items-center gap-2">
+                            <img id="logo-education" src="Програма Образувание.png" alt="Програма Образование 2021-2027" class="h-[38px] w-auto object-contain opacity-100" style="max-height: 38px;">
+                        </div>
+                    </div>
+
+                    <!-- MID: Certificate Core Headers -->
+                    <div class="text-center my-2">
+                        <p class="text-[10px] font-bold text-amber-600 tracking-[0.25em] uppercase font-sans-body mb-1">УДОСТОВЕРЕНИЕ ЗА УСПЕШНО УЧАСТИЕ</p>
+                        <h1 class="text-4xl font-extrabold text-[#0d3b66] tracking-wide uppercase font-serif-elegant">С Е Р Т И Ф И К А Т</h1>
+                        <div class="flex items-center justify-center gap-3 mt-1">
+                            <span class="h-[1px] w-16 bg-slate-300"></span>
+                            <p class="text-[9px] font-semibold text-slate-500 tracking-wider uppercase">Регистрационен № <span id="display-cert-no" class="font-bold text-slate-800">025-104</span></p>
+                            <span class="h-[1px] w-16 bg-slate-300"></span>
+                        </div>
+                    </div>
+
+                    <!-- RECIPIENT INFORMATION -->
+                    <div class="text-center my-2 space-y-1">
+                        <p class="text-[10px] text-slate-500 italic">Настоящият сертификат се присъжда с гордост на:</p>
+                        <h2 id="display-student-name" class="text-3xl font-cursive text-amber-700 py-1 font-semibold">Мартин Георгиев Василев</h2>
+                        <p class="text-xs text-slate-800 font-medium">
+                            ученик / ученичка от <span id="display-class" class="font-bold text-slate-900 border-b border-dashed border-slate-400 px-1">III - А клас</span> в 
+                        </p>
+                        <p id="display-school" class="text-sm font-semibold text-[#0d3b66] leading-tight">НУ „Иван Вазов“ – гр. Дългопол</p>
+                    </div>
+
+                    <!-- PROJECT & DIRECTION BLOCK -->
+                    <div class="bg-slate-50/70 border border-slate-200/60 rounded-lg p-3 my-2 text-center relative">
+                        <p class="text-[9px] text-slate-500 font-medium leading-relaxed">
+                            за успешно и активно участие в системна извънкласна подготвителна дейност по проект 
+                        </p>
+                        <p class="text-xs font-bold text-slate-900 tracking-wide uppercase mt-0.5 leading-tight">
+                            „ПОДКРЕПА ЗА ТАЛАНТЛИВИТЕ УЧЕНИЦИ ОТ ОБЩИНА ДЪЛГОПОЛ!“
+                        </p>
+                        <p class="text-[8px] text-slate-500 leading-normal mt-0.5">
+                            Административен договор № <span class="font-bold text-slate-700">BG05SFPR001-2.003-0025-C01</span>, финансиран по процедура <span class="font-bold">BG05SFPR001-2.003 „Подкрепа за ученици с таланти“</span>
+                        </p>
+
+                        <!-- Direction Badge and Club Specifics -->
+                        <div class="mt-2.5 flex flex-col items-center justify-center gap-1">
+                            <div class="flex items-center gap-1.5">
+                                <span id="direction-icon" class="text-base">🤖</span>
+                                <span id="display-direction-text" class="text-[10px] font-bold uppercase tracking-wider text-white bg-slate-800 px-2.5 py-0.5 rounded-full">
+                                    STEM - Роботика и технологии
+                                </span>
+                            </div>
+                            <p class="text-xs font-semibold text-[#0d3b66] mt-0.5">
+                                Групово обучение в <span id="display-club-name" class="font-bold underline text-amber-800">Клуб „Умни роботчета Maqueen“</span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- HOURS & PERFORMANCE INFO -->
+                    <div class="text-center my-1.5 text-[9.5px] text-slate-700 leading-relaxed font-medium">
+                        Обучението е проведено успешно в хорариум от 
+                        <span class="font-bold text-slate-900 border-b border-slate-300"><span id="display-hours">60</span> учебни часа</span> за учебната година, 
+                        в периода от <span id="display-start-date" class="font-bold text-slate-900">15.09.2026 г.</span> 
+                        до <span id="display-end-date" class="font-bold text-slate-900">31.05.2027 г.</span>
+                    </div>
+
+                    <!-- SIGNATURES & OFFICIAL SEAL GRID -->
+                    <div class="grid grid-cols-3 gap-4 mt-3 pt-2 border-t border-slate-100 items-end">
+                        <!-- Club Teacher Leader -->
+                        <div class="text-center">
+                            <p id="display-leader" class="text-[10px] font-bold text-slate-900 border-b border-slate-300 pb-0.5 mx-auto max-w-[180px] truncate">инж. Татяна Райчева Николова</p>
+                            <p class="text-[8px] text-slate-500 font-semibold tracking-wider uppercase mt-1">Ръководител на Клуба</p>
+                        </div>
+
+                        <!-- Central Stamp / Municipal Crest Seal -->
+                        <div class="text-center flex flex-col items-center justify-center relative">
+                            <!-- Real Crest Seal with soft opacity overlay -->
+                            <div class="w-14 h-14 flex items-center justify-center relative bg-white/50 rounded-full p-1 border border-amber-600/30">
+                                <img id="logo-seal" src="Община Дългопол.png" alt="Печат Община Дългопол" class="w-full h-full object-contain opacity-85">
+                            </div>
+                            <p class="text-[8px] font-bold text-slate-600 mt-1">Дата: <span id="display-issue-date">05.06.2027 г.</span></p>
+                        </div>
+
+                        <!-- Mayor of Municipality -->
+                        <div class="text-center">
+                            <p class="text-[10px] font-bold text-slate-900 border-b border-slate-300 pb-0.5 mx-auto max-w-[180px]">Георги Георгиев</p>
+                            <p class="text-[8px] text-slate-500 font-semibold tracking-wider uppercase mt-1">Кмет на Община Дългопол</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Footer (No Print) -->
+    <footer class="no-print bg-slate-900 text-slate-400 py-3 text-center text-xs border-t border-slate-800 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-2">
+            <p>© 2026 Община Дългопол. Всички права запазени.</p>
+            <p class="text-[10px] text-slate-500">Проектът се съфинансира от Европейския съюз по Програма „Образование“ 2021-2027 г.</p>
+        </div>
+    </footer>
+
+    <!-- Vanilla JavaScript Logic -->
+    <script>
+        // DOM Elements Configuration Inputs
+        const inputStudentName = document.getElementById('input-student-name');
+        const inputSchool = document.getElementById('input-school');
+        const inputClass = document.getElementById('input-class');
+        const inputDirection = document.getElementById('input-direction');
+        const inputClubName = document.getElementById('input-club-name');
+        const inputLeader = document.getElementById('input-leader');
+        const inputHours = document.getElementById('input-hours');
+        const inputStartDate = document.getElementById('input-start-date');
+        const inputEndDate = document.getElementById('input-end-date');
+        const inputCertNo = document.getElementById('input-cert-no');
+        const inputIssueDate = document.getElementById('input-issue-date');
+
+        // Logo Selection Dropdowns
+        const selectLogoEu = document.getElementById('select-logo-eu');
+        const selectLogoDalgopol = document.getElementById('select-logo-dalgopol');
+        const selectLogoEducation = document.getElementById('select-logo-education');
+
+        // Logo Upload Inputs
+        const uploadLogoEu = document.getElementById('upload-logo-eu');
+        const uploadLogoDalgopol = document.getElementById('upload-logo-dalgopol');
+        const uploadLogoEducation = document.getElementById('upload-logo-education');
+
+        // Logo Display Elements
+        const logoEu = document.getElementById('logo-eu');
+        const logoCenter = document.getElementById('logo-center');
+        const logoWatermark = document.getElementById('logo-watermark');
+        const logoSeal = document.getElementById('logo-seal');
+        const logoEducation = document.getElementById('logo-education');
+        const navHeaderLogo = document.getElementById('nav-header-logo');
+
+        // DOM Elements Display Outputs on Certificate
+        const displayStudentName = document.getElementById('display-student-name');
+        const displaySchool = document.getElementById('display-school');
+        const displayClass = document.getElementById('display-class');
+        const displayDirectionText = document.getElementById('display-direction-text');
+        const displayClubName = document.getElementById('display-club-name');
+        const displayHours = document.getElementById('display-hours');
+        const displayLeader = document.getElementById('display-leader');
+        const displayStartDate = document.getElementById('display-start-date');
+        const displayEndDate = document.getElementById('display-end-date');
+        const displayCertNo = document.getElementById('display-cert-no');
+        const displayIssueDate = document.getElementById('display-issue-date');
+        const directionIcon = document.getElementById('direction-icon');
+
+        // Preset Direction Configurations
+        const directionPresets = {
+            robotics: {
+                text: "STEM - Роботика и технологии",
+                icon: "🤖",
+                club: "Клуб „Умни роботчета Maqueen“",
+                leader: "инж. Татяна Райчева Николова"
+            },
+            math: {
+                text: "STEM - Математика и логическо мислене",
+                icon: "🧮",
+                club: "Клуб „Математически лабиринти“",
+                leader: "Мария Димитрова Костова"
+            },
+            english: {
+                text: "Английски език и комуникация",
+                icon: "📘",
+                club: "Клуб „English in Action“",
+                leader: "Елена Иванова Тодорова"
+            },
+            sport: {
+                text: "Спорт и здравословен живот",
+                icon: "🏅",
+                club: "Спортен клуб „Активни таланти“",
+                leader: "Димитър Петров Василев"
+            }
+        };
+
+        // Helper function to read uploaded image as Base64 DataURL
+        function handleLogoUpload(inputElement, displayElements) {
+            inputElement.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(evt) {
+                        displayElements.forEach(el => {
+                            if (el) el.src = evt.target.result;
+                        });
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+
+        // Set up drop-down selection logic for logos
+        function setupLogoSelectors() {
+            // EU Logo Selection
+            selectLogoEu.addEventListener('change', function() {
+                if (this.value === 'custom') {
+                    uploadLogoEu.classList.remove('hidden');
+                } else {
+                    uploadLogoEu.classList.add('hidden');
+                    logoEu.src = this.value;
+                }
+            });
+
+            // Municipality Logo Selection (updates header, watermark, center and seal)
+            selectLogoDalgopol.addEventListener('change', function() {
+                if (this.value === 'custom') {
+                    uploadLogoDalgopol.classList.remove('hidden');
+                } else {
+                    uploadLogoDalgopol.classList.add('hidden');
+                    logoCenter.src = this.value;
+                    logoWatermark.src = this.value;
+                    logoSeal.src = this.value;
+                    navHeaderLogo.src = this.value;
+                }
+            });
+
+            // Program Logo Selection
+            selectLogoEducation.addEventListener('change', function() {
+                if (this.value === 'custom') {
+                    uploadLogoEducation.classList.remove('hidden');
+                } else {
+                    uploadLogoEducation.classList.add('hidden');
+                    logoEducation.src = this.value;
+                }
+            });
+        }
+
+        // Realtime Event Listeners to Sync Inputs with Live Certificate Display
+        function setupLiveSync() {
+            inputStudentName.addEventListener('input', (e) => {
+                displayStudentName.textContent = e.target.value || "[Име на ученика]";
+            });
+
+            inputSchool.addEventListener('change', (e) => {
+                displaySchool.textContent = e.target.value;
+            });
+
+            inputClass.addEventListener('input', (e) => {
+                displayClass.textContent = e.target.value || "[Клас]";
+            });
+
+            inputClubName.addEventListener('input', (e) => {
+                displayClubName.textContent = e.target.value || "[Име на Клуб]";
+            });
+
+            inputHours.addEventListener('input', (e) => {
+                displayHours.textContent = e.target.value || "0";
+            });
+
+            inputLeader.addEventListener('input', (e) => {
+                displayLeader.textContent = e.target.value || "[Преподавател]";
+            });
+
+            inputStartDate.addEventListener('input', (e) => {
+                displayStartDate.textContent = e.target.value || "[Дата]";
+            });
+
+            inputEndDate.addEventListener('input', (e) => {
+                displayEndDate.textContent = e.target.value || "[Дата]";
+            });
+
+            inputCertNo.addEventListener('input', (e) => {
+                displayCertNo.textContent = e.target.value || "000-000";
+            });
+
+            inputIssueDate.addEventListener('input', (e) => {
+                displayIssueDate.textContent = e.target.value || "[Дата]";
+            });
+
+            // Set up logo uploaders mapping to display elements
+            handleLogoUpload(uploadLogoEu, [logoEu]);
+            handleLogoUpload(uploadLogoDalgopol, [logoCenter, logoWatermark, logoSeal, navHeaderLogo]);
+            handleLogoUpload(uploadLogoEducation, [logoEducation]);
+
+            // Set up dropdown selectors
+            setupLogoSelectors();
+
+            // Handle direction changes & apply templates
+            inputDirection.addEventListener('change', (e) => {
+                const selected = e.target.value;
+                const preset = directionPresets[selected];
+                if (preset) {
+                    // Update text & icon on Certificate
+                    displayDirectionText.textContent = preset.text;
+                    directionIcon.textContent = preset.icon;
+                    displayClubName.textContent = preset.club;
+                    displayLeader.textContent = preset.leader;
+
+                    // Update inputs to match preset
+                    inputClubName.value = preset.club;
+                    inputLeader.value = preset.leader;
+                }
+            });
+        }
+
+        // Action: Reset fields to initial state
+        function resetToDefaults() {
+            inputStudentName.value = "Мартин Георгиев Василев";
+            inputSchool.value = "НУ „Иван Вазов“ – гр. Дългопол";
+            inputClass.value = "III - А клас";
+            inputDirection.value = "robotics";
+            inputClubName.value = "Клуб „Умни роботчета Maqueen“";
+            inputLeader.value = "инж. Татяна Райчева Николова";
+            inputHours.value = "60";
+            inputStartDate.value = "15.09.2026 г.";
+            inputEndDate.value = "31.05.2027 г.";
+            inputCertNo.value = "025-104";
+            inputIssueDate.value = "05.06.2027 г.";
+
+            // Reset Logo Dropdowns and Hide Uploaders
+            selectLogoEu.value = "Europe.png";
+            selectLogoDalgopol.value = "Община Дългопол.png";
+            selectLogoEducation.value = "Програма Образувание.png";
+
+            uploadLogoEu.classList.add('hidden');
+            uploadLogoDalgopol.classList.add('hidden');
+            uploadLogoEducation.classList.add('hidden');
+
+            // Reset Logos to default selected filenames
+            logoEu.src = "Europe.png";
+            logoCenter.src = "Община Дългопол.png";
+            logoWatermark.src = "Община Дългопол.png";
+            logoSeal.src = "Община Дългопол.png";
+            logoEducation.src = "Програма Образувание.png";
+            navHeaderLogo.src = "Община Дългопол.png";
+
+            // Clear file inputs
+            uploadLogoEu.value = "";
+            uploadLogoDalgopol.value = "";
+            uploadLogoEducation.value = "";
+
+            // Trigger manual UI update
+            displayStudentName.textContent = inputStudentName.value;
+            displaySchool.textContent = inputSchool.value;
+            displayClass.textContent = inputClass.value;
+            displayHours.textContent = inputHours.value;
+            displayDirectionText.textContent = directionPresets.robotics.text;
+            directionIcon.textContent = directionPresets.robotics.icon;
+            displayClubName.textContent = inputClubName.value;
+            displayLeader.textContent = inputLeader.value;
+            displayStartDate.textContent = inputStartDate.value;
+            displayEndDate.textContent = inputEndDate.value;
+            displayCertNo.textContent = inputCertNo.value;
+            displayIssueDate.textContent = inputIssueDate.value;
+        }
+
+        // Initialize App on DOM Content Loaded
+        window.addEventListener('DOMContentLoaded', () => {
+            setupLiveSync();
+        });
+    </script>
+</body>
+</html>
